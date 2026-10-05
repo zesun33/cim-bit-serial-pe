@@ -1,5 +1,7 @@
 # cim-bit-serial-pe: Architectural Specification
 
+This is a proposed interface/dataflow specification. RTL and executable validation are not yet implemented in this repository.
+
 ## 1. D-CIM Compute Model
 For an $N$-bit activation $A = \sum_{k=0}^{N-1} a_k \cdot 2^k$ and an $M$-bit weight $W$:
 $$P = A \times W = \sum_{k=0}^{N-1} (a_k \cdot W) \cdot 2^k$$
