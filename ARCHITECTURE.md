@@ -2,7 +2,7 @@
 
 Compare two digital designs behind the same interface. A packed vector is the unit of work. The serial datapath visits one activation bit position across **all eight lanes** per clock. This supersedes the earlier draft with one externally sequenced activation bit and asynchronous reset.
 
-## Arithmetic to implement
+## Signed arithmetic
 
 Each lane holds a two's-complement activation and weight in −8…7. The independent checker computes the sum of eight integer products. To derive the serial version, let `s[k]` be the sum of the weights whose activation has bit `k` set.
 
@@ -13,9 +13,9 @@ Each lane holds a two's-complement activation and weight in −8…7. The indepe
 | 3 | 4 × s[2] |
 | 4 | −8 × s[3] |
 
-Predict the partial sums for one active lane with activation −3 and weight −8. What breaks if the sign plane adds? Use `tests/model.py` to inspect `bit_planes` after your prediction.
+For activation −3 (1101) and weight −8, the four contributions are −8, 0, −32 and +64. Subtracting the sign plane produces the correct sum of +24. The `--trace -3 -8` option exposes each intermediate value.
 
-A product ranges from −56 to +64. Across eight lanes the extremes are −448 and +512. Ten signed bits stop at +511. Use **11 signed bits** throughout the accumulator and widen intermediate operands before shifting, negating or summing. A packed slice needs an explicit signed interpretation. Return the exact result. Saturation, rounding and wrap are outside this exercise.
+A product ranges from −56 to +64. Across eight lanes the extremes are −448 and +512. Ten signed bits stop at +511. Use **11 signed bits** throughout the accumulator and widen intermediate operands before shifting, negating or summing. A packed slice needs an explicit signed interpretation. Return the exact result. The contract excludes saturation, rounding and wrap.
 
 ## Cycle contract
 
@@ -35,6 +35,6 @@ For an acceptance at edge E, the serial response must be visible immediately aft
 ## Check before comparing
 
 1. Run `./scripts/verify.sh` to compare the independent sum of products with signed bit planes. The 399 requests cover every scalar pair, lane impulses, permutations, dirty weight buses during reuse, repeated weights and seeded vectors. The suite distinguishes a positive sign plane, ten-bit wrap, incorrect reload and reversed lanes.
-2. Draw your state transitions and choose where to latch inputs. Implement the serial version by hand. Check one stalled transaction in the waveform. Change only the sign contribution in a copy and predict which vector will fail first.
-3. Implement the parallel comparator by hand with the same capture, storage and output semantics. Record acceptance-to-visible latency, acceptance-to-transfer latency, accepted requests per cycle and actual reuse rate with identical inputs and stalls.
+2. Check capture and reuse across a stalled transaction in the serial waveform. Invert the sign contribution in a separate run to confirm the monitor detects the error.
+3. Validate the parallel comparator with the same capture, storage and output semantics. Record acceptance-to-visible latency, acceptance-to-transfer latency, accepted requests per cycle and actual reuse rate with identical inputs and stalls.
 4. Compare synthesis only after both versions pass. Hold library, corner, clock, constraints and workload fixed. Report registers, cell area, slack, and measured switching activity if available. Archive exact inputs and commands. A digital register bank supplies no measured SRAM, analog CIM or energy result.
